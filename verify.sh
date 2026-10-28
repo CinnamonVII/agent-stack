@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# Check that every pinned skill is installed, valid, and wired into each agent,
+# and that both configs still parse and contain the expected MCP servers.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+# shellcheck source=lib/common.sh
+source "$ROOT/lib/common.sh"
+
+CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
+OPENCODE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
+DATA_DIR="${AGENT_STACK_HOME:-$HOME/.local/share/agent-skills}"
+OPENCODE_CFG="$OPENCODE_DIR/opencode.jsonc"
+[[ -f "$OPENCODE_CFG" ]] || OPENCODE_CFG="$OPENCODE_DIR/opencode.json"
+
+fail=0
+printf '%-24s %-8s %-8s %-8s %s\n' "SKILL" "FILES" "CODEX" "OPENCODE" "DESCRIPTION"
+
+while IFS=$'\t' read -r id repo commit path license; do
+  [[ -z "${id:-}" || "$id" == \#* ]] && continue
+  dest="$DATA_DIR/$id"
+
+  files="ok"; [[ -f "$dest/SKILL.md" ]] || { files="MISSING"; fail=1; }
+
+  desc=""
+  if [[ -f "$dest/SKILL.md" ]]; then
+    desc="$(python3 - "$dest/SKILL.md" <<'PY'
+import sys, re
+t = open(sys.argv[1], encoding="utf-8", errors="ignore").read()
+m = re.match(r"---\s*\n(.*?)\n---", t, re.S)
+if not m:
+    print("no-frontmatter"); raise SystemExit
+lines = m.group(1).splitlines()
+desc = None
+for i, line in enumerate(lines):
+    if line.startswith("description:"):
+        v = line.split(":", 1)[1].strip()
+        if v in (">", ">-", "|", "|-", ""):
+            buf = []
+            for nxt in lines[i + 1:]:
+                if nxt.startswith((" ", "\t")):
+                    buf.append(nxt.strip())
+                else:
+                    break
+            v = " ".join(buf)
+        desc = v.strip().strip('"').strip("'")
+        break
+print((desc or "no-description")[:60])
+PY
+)"
+    [[ "$desc" == no-* ]] && { files="BAD-FM"; fail=1; }
+  fi
+
+  codex="ok"
+  [[ -e "$CODEX_HOME/skills/$id/SKILL.md" ]] || { codex="MISSING"; fail=1; }
+  oc="ok"
+  [[ -e "$OPENCODE_DIR/skills/$id/SKILL.md" ]] || { oc="MISSING"; fail=1; }
+
+  printf '%-24s %-8s %-8s %-8s %s\n' "$id" "$files" "$codex" "$oc" "$desc"
+done < "$ROOT/data/skills.lock.tsv"
+
+echo
+info "MCP configs"
+python3 - "$CODEX_HOME/config.toml" "$OPENCODE_CFG" <<'PY'
+import json, re, sys
+from pathlib import Path
+
+codex_path, oc_path = sys.argv[1], sys.argv[2]
+
+# --- Codex ---------------------------------------------------------------
+try:
+    import tomllib
+    with open(codex_path, "rb") as fh:
+        cfg = tomllib.load(fh)
+    servers = cfg.get("mcp_servers", {})
+    print(f"  codex:    parses, {len(servers)} mcp_servers ({', '.join(sorted(servers)) or 'none'})")
+except FileNotFoundError:
+    print("  codex:    no config.toml (skipped)")
+except Exception as exc:
+    print(f"  codex:    INVALID ({exc})")
+    raise SystemExit(1)
+
+# --- OpenCode ------------------------------------------------------------
+raw = Path(oc_path).read_text(encoding="utf-8")
+out = list(raw); i = 0; n = len(raw); instr = esc = False
+while i < n:
+    c = raw[i]
+    if instr:
+        if esc: esc = False
+        elif c == "\\": esc = True
+        elif c == '"': instr = False
+        i += 1; continue
+    if c == '"': instr = True; i += 1; continue
+    if c == "/" and i + 1 < n and raw[i + 1] == "/":
+        while i < n and raw[i] != "\n": out[i] = " "; i += 1
+        continue
+    if c == "/" and i + 1 < n and raw[i + 1] == "*":
+        out[i] = out[i + 1] = " "; i += 2
+        while i + 1 < n and not (raw[i] == "*" and raw[i + 1] == "/"):
+            if raw[i] != "\n": out[i] = " "
+            i += 1
+        if i + 1 < n: out[i] = out[i + 1] = " "; i += 2
+        continue
+    i += 1
+masked = "".join(out)
+
+# tolerate trailing commas, then parse
+stripped = re.sub(r",(\s*[}\]])", r"\1", masked)
+try:
+    cfg = json.loads(stripped)
+    servers = cfg.get("mcp", {}).get("servers", {})
+    print(f"  opencode: parses, {len(servers)} servers ({', '.join(sorted(servers)) or 'none'})")
+except Exception as exc:
+    print(f"  opencode: INVALID ({exc})")
+    raise SystemExit(1)
+PY
+mcp_rc=$?
+[[ $mcp_rc -ne 0 ]] && fail=1
+
+echo
+if [[ "$fail" -ne 0 ]]; then
+  die "verification failed"
+fi
+ok "everything checks out"

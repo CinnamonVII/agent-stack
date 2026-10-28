@@ -1,0 +1,101 @@
+{
+  "_comment": "Portable MCP catalog. 'agents' limits where a server is written. 'requires' gates installation on a local dependency; missing deps downgrade the server to disabled instead of failing the install.",
+  "servers": [
+    {
+      "name": "context7",
+      "type": "remote",
+      "url": "https://mcp.context7.com/mcp",
+      "enabled": true,
+      "note": "Up-to-date library docs. No auth."
+    },
+    {
+      "name": "github",
+      "type": "remote",
+      "url": "https://api.githubcopilot.com/mcp",
+      "enabled": true,
+      "auth": { "env": "GITHUB_MCP_PAT", "scheme": "bearer" },
+      "note": "Needs a fine-grained PAT in $GITHUB_MCP_PAT. Never hardcode the token."
+    },
+    {
+      "name": "todoist",
+      "type": "remote",
+      "url": "https://ai.todoist.net/mcp",
+      "enabled": true,
+      "note": "OAuth on first use."
+    },
+    {
+      "name": "chrome-devtools",
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@latest"],
+      "requires": ["node"],
+      "enabled": true,
+      "note": "Drives a real Chrome. Needs a Chromium-based browser installed."
+    },
+    {
+      "name": "playwright",
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"],
+      "requires": ["node"],
+      "enabled": true,
+      "note": "Browser automation with its own bundled browsers."
+    },
+    {
+      "name": "task-manager",
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "@blizzy/mcp-task-manager"],
+      "requires": ["node"],
+      "enabled": true,
+      "note": "Structured task list / decomposition."
+    },
+    {
+      "name": "semgrep",
+      "type": "local",
+      "command": "uvx",
+      "args": ["--isolated", "--with", "mcp<1.7", "--with", "pydantic<2.12", "semgrep-mcp"],
+      "requires": ["uv"],
+      "enabled": true,
+      "note": "Static analysis. Pinned mcp/pydantic because newer versions break the server."
+    },
+    {
+      "name": "blender",
+      "type": "local",
+      "command": "uvx",
+      "args": ["mcp-for-blender"],
+      "env": { "BLENDER_HOST": "localhost", "BLENDER_PORT": "9876" },
+      "requires": ["uv"],
+      "enabled": false,
+      "note": "Enable only with Blender open and the mcp-for-blender add-on listening on :9876."
+    },
+    {
+      "name": "rea",
+      "type": "local",
+      "command": "~/.local/opt/rea/target/release/rea",
+      "args": ["serve"],
+      "requires": ["path:~/.local/opt/rea/target/release/rea"],
+      "enabled": false,
+      "note": "Reverse-engineering helper (Rust binary, built locally)."
+    },
+    {
+      "name": "ghidra",
+      "type": "local",
+      "command": "~/.local/bin/ghidra-mcp",
+      "env": { "JAVA_HOME": "~/.local/opt/jdk" },
+      "requires": ["path:~/.local/bin/ghidra-mcp"],
+      "enabled": false,
+      "note": "Requires Ghidra + a JDK."
+    },
+    {
+      "name": "node-repl",
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "@qwen-code/node-repl-mcp"],
+      "requires": ["node"],
+      "agents": ["codex"],
+      "enabled": false,
+      "note": "Codex-only. Persistent Node REPL."
+    }
+  ]
+}

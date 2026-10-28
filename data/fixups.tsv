@@ -1,0 +1,8 @@
+# Literal string replacements applied after copying a skill, one per line.
+# Tab-separated: id <TAB> find <TAB> replace
+#
+# These exist because upstream hardcodes paths that only resolve inside its own
+# plugin tree. Replacements are idempotent (applying twice is a no-op).
+ui-ux-pro-max	${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py	scripts/search.py
+frontend-ui-engineering	../../references/accessibility-checklist.md	references/accessibility-checklist.md
+error-resolver	name: Error Resolver	name: error-resolver

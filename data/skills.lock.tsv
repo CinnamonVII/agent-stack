@@ -1,0 +1,16 @@
+# id	repo	commit	path	license
+# One skill per line. Tab-separated. `id` is also the installed directory name.
+# Keep commits pinned; the installer downloads exactly this tree from codeload.
+accessibility-auditor	davila7/claude-code-templates	f57964ebda91cdfb31755661ecea9395f30020f1	cli-tool/components/skills/creative-design/accessibility-auditor	MIT
+codebase-orientation	thiientv/godmode	18622b24507c58e50506c62e17a88d228a2786cb	skills/codebase-orientation	MIT
+error-resolver	davila7/claude-code-templates	f57964ebda91cdfb31755661ecea9395f30020f1	cli-tool/components/skills/development/error-resolver	MIT
+frontend-design	anthropics/skills	dbd4588f9e1033efb41dad4bef2f7947c8993d44	skills/frontend-design	Apache-2.0
+frontend-ui-engineering	addyosmani/agent-skills	aeac41d4d005999432bb7312f7ff06383a91d59d	skills/frontend-ui-engineering	MIT
+game-ui-frontend	openai/plugins	0722921d5542fc593105c27bd52630babd8b8c2a	plugins/game-studio/skills/game-ui-frontend	MIT
+gh-fix-ci	openai/skills	49f948faa9258a0c61caceaf225e179651397431	skills/.curated/gh-fix-ci	Apache-2.0
+react-best-practices	vercel-labs/agent-skills	1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62	skills/react-best-practices	MIT
+requesting-code-review	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb7ded7a8b	skills/requesting-code-review	MIT
+senior-architect	borghei/Claude-Skills	2c12c7efaad13a70bdea6e205698a6c4f93a0682	engineering/senior-architect	MIT + Commons Clause
+systematic-debugging	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb7ded7a8b	skills/systematic-debugging	MIT
+ui-ux-pro-max	nextlevelbuilder/ui-ux-pro-max-skill	28b3b8dee8c976df4fa3e94aed4e092ad43fcb03	.claude/skills/ui-ux-pro-max	MIT
+writing-plans	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb7ded7a8b	skills/writing-plans	MIT
