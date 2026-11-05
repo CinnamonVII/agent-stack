@@ -202,12 +202,17 @@ def jsonc_merge(text: str, servers: list[tuple[str, dict]]) -> tuple[str, list[s
         return text, [n for n, _ in servers], []
 
     servers_obj = find_object(masked, "servers", within=mcp)
+    direct = set(object_keys(masked, mcp[0])) - {"servers"}
     if servers_obj is None:
-        # mcp exists but has no servers object: add it in one piece.
-        text = insert_into_object(text, masked, mcp[0], mcp[1], [("servers", {n: o for n, o in servers})])
-        return text, [n for n, _ in servers], []
+        todo = [(n, o) for n, o in servers if n not in direct]
+        skipped = [n for n, _ in servers if n in direct]
+        if todo:
+            text = insert_into_object(text, masked, mcp[0], mcp[1], [("servers", dict(todo))])
+        return text, [n for n, _ in todo], skipped
 
-    existing = set(object_keys(masked, servers_obj[0]))
+    # Older configs can mix direct MCP entries with a nested servers object.
+    # Do not create a second entry for an already configured direct server.
+    existing = set(object_keys(masked, servers_obj[0])) | direct
     todo = [(n, o) for n, o in servers if n not in existing]
     skipped = [n for n, _ in servers if n in existing]
     if todo:
@@ -248,15 +253,20 @@ def toml_entry(name: str, server: dict, npx: str | None, uvx: str | None) -> str
         args = server.get("args") or []
         if args:
             lines.append("args = [%s]" % ", ".join(toml_str(a) for a in args))
-        lines.append("startup_timeout_sec = 120.0")
-        if server.get("enabled") is False:
-            lines.append("enabled = false")
+        if server.get("startup_timeout_sec", 120.0) is not None:
+            lines.append("startup_timeout_sec = %s" % server.get("startup_timeout_sec", 120.0))
+    if server.get("enabled") is False:
+        lines.append("enabled = false")
     env = server.get("env") or {}
     if env:
         lines.append("")
         lines.append("[mcp_servers.%s.env]" % name)
         for k, v in env.items():
             lines.append("%s = %s" % (k, toml_str(os.path.expanduser(str(v)))))
+    for name, settings in server.get("tools", {}).items():
+        lines.extend(["", "[mcp_servers.%s.tools.%s]" % (server["name"], name)])
+        for key, value in settings.items():
+            lines.append("%s = %s" % (key, toml_str(value)))
     return "\n".join(lines)
 
 
@@ -300,7 +310,7 @@ def toml_merge(text: str, servers: list[tuple[str, dict]], npx: str | None, uvx:
 # --------------------------------------------------------------------------
 # Server shaping
 # --------------------------------------------------------------------------
-def shape_opencode(server: dict) -> dict:
+def shape_opencode(server: dict, uvx: str | None = None) -> dict:
     out: dict = {"type": server["type"]}
     if server["type"] == "remote":
         out["url"] = server["url"]
@@ -309,7 +319,8 @@ def shape_opencode(server: dict) -> dict:
             out["headers"] = {"Authorization": "Bearer {env:%s}" % auth["env"]}
             out["oauth"] = False
     else:
-        cmd = [os.path.expanduser(server["command"])] + list(server.get("args") or [])
+        command = uvx if server["command"] == "uvx" and uvx else server["command"]
+        cmd = [os.path.expanduser(command)] + list(server.get("args") or [])
         out["command"] = cmd
         if server.get("env"):
             out["environment"] = {k: os.path.expanduser(str(v)) for k, v in server["env"].items()}
@@ -330,6 +341,8 @@ def requirement_ok(req: str) -> bool:
         return shutil.which("uvx") is not None or shutil.which("uv") is not None
     if req.startswith("path:"):
         return os.path.exists(os.path.expanduser(req[len("path:"):]))
+    if req.startswith("command:"):
+        return shutil.which(req[len("command:"):]) is not None
     return True
 
 
@@ -340,6 +353,8 @@ def requirement_hint(req: str) -> str:
         return "uvx not found (install uv)"
     if req.startswith("path:"):
         return "missing %s" % req[len("path:"):]
+    if req.startswith("command:"):
+        return "%s not found" % req[len("command:"):]
     return "missing %s" % req
 
 
@@ -471,6 +486,7 @@ def main() -> int:
         if args.agent not in s.get("agents", ["codex", "opencode"]):
             continue
         s = dict(s)
+        s.update(s.pop("overrides", {}).get(args.agent, {}))
         for req in s.get("requires", []):
             if not requirement_ok(req):
                 s["enabled"] = False
@@ -506,7 +522,7 @@ def main() -> int:
         return 0
 
     if args.agent == "opencode":
-        payload = [(n, shape_opencode(s)) for n, s in servers]
+        payload = [(n, shape_opencode(s, args.uvx)) for n, s in servers]
         new_text, added, skipped = jsonc_merge(text, payload)
     else:
         payload = [(n, shape_codex(s)) for n, s in servers]

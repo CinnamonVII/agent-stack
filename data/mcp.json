@@ -13,7 +13,10 @@
       "type": "remote",
       "url": "https://api.githubcopilot.com/mcp",
       "enabled": true,
-      "auth": { "env": "GITHUB_MCP_PAT", "scheme": "bearer" },
+      "auth": {
+        "env": "GITHUB_MCP_PAT",
+        "scheme": "bearer"
+      },
       "note": "Needs a fine-grained PAT in $GITHUB_MCP_PAT. Never hardcode the token."
     },
     {
@@ -27,8 +30,13 @@
       "name": "chrome-devtools",
       "type": "local",
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest"],
-      "requires": ["node"],
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest"
+      ],
+      "requires": [
+        "node"
+      ],
       "enabled": true,
       "note": "Drives a real Chrome. Needs a Chromium-based browser installed."
     },
@@ -36,8 +44,13 @@
       "name": "playwright",
       "type": "local",
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest"],
-      "requires": ["node"],
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ],
+      "requires": [
+        "node"
+      ],
       "enabled": true,
       "note": "Browser automation with its own bundled browsers."
     },
@@ -45,8 +58,13 @@
       "name": "task-manager",
       "type": "local",
       "command": "npx",
-      "args": ["-y", "@blizzy/mcp-task-manager"],
-      "requires": ["node"],
+      "args": [
+        "-y",
+        "@blizzy/mcp-task-manager"
+      ],
+      "requires": [
+        "node"
+      ],
       "enabled": true,
       "note": "Structured task list / decomposition."
     },
@@ -54,8 +72,17 @@
       "name": "semgrep",
       "type": "local",
       "command": "uvx",
-      "args": ["--isolated", "--with", "mcp<1.7", "--with", "pydantic<2.12", "semgrep-mcp"],
-      "requires": ["uv"],
+      "args": [
+        "--isolated",
+        "--with",
+        "mcp<1.7",
+        "--with",
+        "pydantic<2.12",
+        "semgrep-mcp"
+      ],
+      "requires": [
+        "uv"
+      ],
       "enabled": true,
       "note": "Static analysis. Pinned mcp/pydantic because newer versions break the server."
     },
@@ -63,39 +90,126 @@
       "name": "blender",
       "type": "local",
       "command": "uvx",
-      "args": ["mcp-for-blender"],
-      "env": { "BLENDER_HOST": "localhost", "BLENDER_PORT": "9876" },
-      "requires": ["uv"],
-      "enabled": false,
-      "note": "Enable only with Blender open and the mcp-for-blender add-on listening on :9876."
+      "args": [
+        "mcp-for-blender"
+      ],
+      "env": {
+        "BLENDER_HOST": "localhost",
+        "BLENDER_PORT": "9876"
+      },
+      "requires": [
+        "uv"
+      ],
+      "enabled": true,
+      "note": "Requires Blender with the mcp-for-blender add-on listening on :9876.",
+      "overrides": {
+        "codex": {
+          "tools": {
+            "get_scene_info": {
+              "approval_mode": "approve"
+            }
+          }
+        }
+      }
     },
     {
       "name": "rea",
       "type": "local",
       "command": "~/.local/opt/rea/target/release/rea",
-      "args": ["serve"],
-      "requires": ["path:~/.local/opt/rea/target/release/rea"],
-      "enabled": false,
-      "note": "Reverse-engineering helper (Rust binary, built locally)."
+      "args": [
+        "serve"
+      ],
+      "requires": [
+        "path:~/.local/opt/rea/target/release/rea"
+      ],
+      "enabled": true,
+      "note": "Reverse-engineering helper (Rust binary, built locally).",
+      "overrides": {
+        "codex": {
+          "startup_timeout_sec": null
+        }
+      }
     },
     {
       "name": "ghidra",
       "type": "local",
       "command": "~/.local/bin/ghidra-mcp",
-      "env": { "JAVA_HOME": "~/.local/opt/jdk" },
-      "requires": ["path:~/.local/bin/ghidra-mcp"],
-      "enabled": false,
-      "note": "Requires Ghidra + a JDK."
+      "env": {
+        "JAVA_HOME": "~/.local/opt/jdk"
+      },
+      "requires": [
+        "path:~/.local/bin/ghidra-mcp"
+      ],
+      "enabled": true,
+      "note": "Requires Ghidra and a JDK. Enabled in OpenCode; disabled in Codex.",
+      "overrides": {
+        "codex": {
+          "enabled": false
+        }
+      }
     },
     {
-      "name": "node-repl",
+      "name": "node_repl",
       "type": "local",
       "command": "npx",
-      "args": ["-y", "@qwen-code/node-repl-mcp"],
-      "requires": ["node"],
-      "agents": ["codex"],
+      "args": [
+        "-y",
+        "@qwen-code/node-repl-mcp"
+      ],
+      "requires": [
+        "node"
+      ],
+      "agents": [
+        "codex"
+      ],
+      "enabled": true,
+      "note": "Codex-only persistent Node REPL; enabled in the current setup."
+    },
+    {
+      "name": "Roblox_Studio",
+      "type": "local",
+      "command": "~/.local/bin/roblox-studio-mcp",
+      "requires": [
+        "path:~/.local/bin/roblox-studio-mcp",
+        "command:flatpak"
+      ],
+      "enabled": true,
+      "overrides": {
+        "codex": {
+          "tools": {
+            "execute_luau": {
+              "approval_mode": "approve"
+            }
+          },
+          "startup_timeout_sec": null
+        }
+      },
+      "note": "Vinegar Flatpak launcher bundled in scripts/roblox-studio-mcp. Open Studio before connecting."
+    },
+    {
+      "name": "notion",
+      "type": "remote",
+      "url": "https://mcp.notion.com/mcp",
+      "enabled": true,
+      "note": "Official hosted Notion MCP. Authenticate each agent separately using OAuth."
+    },
+    {
+      "name": "cua_repl",
+      "type": "local",
+      "command": "/usr/lib/chatgpt/ChatGPT",
+      "requires": [
+        "path:/usr/lib/chatgpt/ChatGPT"
+      ],
+      "agents": [
+        "codex"
+      ],
       "enabled": false,
-      "note": "Codex-only. Persistent Node REPL."
+      "note": "Disabled app-provided entry retained from this machine; requires the ChatGPT desktop app at this path.",
+      "overrides": {
+        "codex": {
+          "startup_timeout_sec": null
+        }
+      }
     }
   ]
 }

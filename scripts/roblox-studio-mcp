@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eu
+base="$HOME/.var/app/org.vinegarhq.Vinegar/data/vinegar"
+pid=$(pgrep -f '^.*/RobloxStudioBeta\.exe' | head -n 1 || true)
+if [ -z "$pid" ]; then echo 'Open Roblox Studio before connecting the MCP.' >&2; exit 1; fi
+prefix=$(tr '\0' '\n' < "/proc/$pid/environ" | sed -n 's/^WINEPREFIX=//p' | head -n 1)
+prefix=${prefix:-"$base/prefixes/studio"}
+version=$(tr '\0' '\n' < "/proc/$pid/cmdline" | sed -n 's@/RobloxStudioBeta\.exe$@@p' | head -n 1)
+[ -f "$version/StudioMCP.exe" ] || { echo 'Studio MCP executable not found.' >&2; exit 1; }
+exec flatpak enter "$pid" env WINEPREFIX="$prefix" WINEDLLOVERRIDES='mscoree,mshtml=' WINEDEBUG=-all DISPLAY= "$base/kombucha/bin/wine" "$version/StudioMCP.exe"

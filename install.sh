@@ -20,8 +20,13 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
 if [[ -z "$ROOT" || ! -f "$ROOT/data/skills.lock.tsv" ]]; then
   command -v git >/dev/null || { echo "git is required for the bootstrap install" >&2; exit 1; }
   _tmp="$(mktemp -d)"
-  git clone --depth 1 "$REPO_URL" "$_tmp/agent-stack" >/dev/null 2>&1 || {
-    echo "could not clone $REPO_URL" >&2; exit 1; }
+  _ok=0
+  for _url in "${AGENT_STACK_URL:-}" "git@github.com:$REPO_SLUG.git" "$REPO_URL"; do
+    [[ -z "$_url" ]] && continue
+    if git clone --depth 1 "$_url" "$_tmp/agent-stack" >/dev/null 2>&1; then _ok=1; break; fi
+    rm -rf "$_tmp/agent-stack"
+  done
+  [[ "$_ok" == "1" ]] || { echo "could not clone $REPO_SLUG (set AGENT_STACK_URL)" >&2; exit 1; }
   ROOT="$_tmp/agent-stack"
   trap 'rm -rf "$_tmp"' EXIT
 fi

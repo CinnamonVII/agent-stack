@@ -7,9 +7,20 @@ No dotfile copying, no hand-edited JSON, no secrets in the repo. One command
 puts the same setup on a fresh machine; another takes it away.
 
 ```bash
-git clone https://github.com/CinnamonVII/agent-stack && cd agent-stack
+git clone git@github.com:CinnamonVII/agent-stack.git
+cd agent-stack
 ./install.sh
 ```
+
+The repo is **private** (it encodes your personal stack), so the clone uses SSH.
+If you make it public, the one-liner works too:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/CinnamonVII/agent-stack/main/install.sh | bash
+```
+
+`install.sh` works either way: run from a checkout, or standalone — it clones
+itself into a temp dir when `data/` is missing.
 
 ## What you get
 
@@ -31,7 +42,7 @@ git clone https://github.com/CinnamonVII/agent-stack && cd agent-stack
 | `gh-fix-ci` | inspect failing GitHub Actions checks and fix them |
 | `error-resolver` | reproduce → isolate → fix a concrete failure |
 
-**11 MCP servers**, gated on what the machine actually has:
+**14 MCP entries**, synchronized with the local configuration on 2026-11-05 and gated on local dependencies:
 
 | Server | Type | Needs |
 |---|---|---|
@@ -42,10 +53,27 @@ git clone https://github.com/CinnamonVII/agent-stack && cd agent-stack
 | `playwright` | local | Node / `npx` |
 | `task-manager` | local | Node / `npx` |
 | `semgrep` | local | `uvx` |
-| `blender` | local | `uvx` + Blender add-on (off by default) |
-| `rea` | local | local binary (off by default) |
-| `ghidra` | local | local binary + JDK (off by default) |
-| `node-repl` | local | Node / `npx` (Codex only, off by default) |
+| `blender` | local | `uvx` + Blender add-on on port 9876 (enabled) |
+| `rea` | local | local binary (enabled when present) |
+| `ghidra` | local | local binary + JDK (enabled in OpenCode, disabled in Codex) |
+| `node_repl` | local | Node / `npx` (Codex only, enabled) |
+| `Roblox_Studio` | local | Vinegar Flatpak + running Roblox Studio |
+| `notion` | remote | Separate OAuth login in each agent |
+| `cua_repl` | local | ChatGPT desktop app at `/usr/lib/chatgpt/ChatGPT` (Codex only, disabled) |
+
+The 13 shared skills retain their installed provenance commits. This snapshot
+excludes the deleted custom revision-sheet skill and app/plugin-managed skills.
+Skill pins are reproducible snapshots, not automatic upstream updates. Local npm
+commands using `@latest` or unversioned package names resolve at launch time.
+Codex tool approval settings for Blender `get_scene_info` and Roblox
+`execute_luau` are preserved in the catalog's per-agent overrides.
+
+The bundled `scripts/roblox-studio-mcp` launcher is installed to
+`~/.local/bin/roblox-studio-mcp` when Flatpak is available and that file does not
+already exist. It enters the running Vinegar Studio namespace. Other local
+binaries (REA, Ghidra and the app-provided CUA entry) remain prerequisites;
+the installer does not download them. Uninstall leaves the Roblox launcher in
+place. Notion OAuth credentials and GitHub tokens are never copied into this repo.
 
 Missing a dependency is not an error: the server is written **disabled**, with
 the reason printed. Nothing else fails.
@@ -72,6 +100,7 @@ Environment:
 | `CODEX_HOME` | `~/.codex` | Codex home |
 | `XDG_CONFIG_HOME` | `~/.config` | OpenCode config parent |
 | `GITHUB_MCP_PAT` | — | GitHub MCP token, read at runtime only |
+| `AGENT_STACK_URL` | — | override the clone URL used by the standalone bootstrap |
 | `NO_COLOR` | — | disable colour |
 
 ## How it works
@@ -95,7 +124,8 @@ Configs are **merged, not replaced**:
   `config.toml` and rewritten on each run. Servers you already defined yourself
   are detected first and left untouched.
 - **OpenCode** — servers are inserted into `mcp.servers` by scanning braces
-  while respecting strings and `//` / `/* */` comments. Your comments, key
+  while respecting strings and `//` / `/* */` comments. Existing direct
+  `mcp.<name>` entries are also recognized to avoid duplicates. Your comments, key
   order, formatting and unrelated settings survive. Backups are written to
   `<config>.bak.<timestamp>` before any change.
 
@@ -138,3 +168,11 @@ The installer is MIT (see [`LICENSE`](LICENSE)). The skills it installs keep
 their own licences — see each `PROVENANCE.md` and `data/skills.lock.tsv`. In
 particular `senior-architect` is MIT **with Commons Clause** (no resale) and
 `ui-ux-pro-max` is MIT.
+
+## Validation
+
+`python3 -B -m unittest discover -s tests -p 'test_*.py'` runs focused offline
+renderer and installer tests. `./verify.sh` checks the installed skill wiring,
+configuration parsing and presence of every catalog MCP. These are configuration
+checks; connecting to each service still requires its runtime dependencies and
+authentication.

@@ -2,6 +2,16 @@
 # MCP config installation: one renderer, two agent formats.
 
 install_mcp() {
+  # Preserve an existing launcher; install the bundled Vinegar helper on Linux.
+  local roblox_launcher="$HOME/.local/bin/roblox-studio-mcp"
+  if [[ ! -e "$roblox_launcher" ]] && have flatpak; then
+    if [[ "$DRY_RUN" == "1" ]]; then
+      info "  would install Roblox Studio launcher: $roblox_launcher"
+    else
+      mkdir -p "$(dirname "$roblox_launcher")"
+      install -m 755 "$ROOT/scripts/roblox-studio-mcp" "$roblox_launcher"
+    fi
+  fi
   local npx_path="" uvx_path=""
   have npx && npx_path="$(command -v npx)"
   have uvx && uvx_path="$(command -v uvx)"

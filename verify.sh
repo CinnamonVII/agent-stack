@@ -61,11 +61,18 @@ done < "$ROOT/data/skills.lock.tsv"
 
 echo
 info "MCP configs"
-python3 - "$CODEX_HOME/config.toml" "$OPENCODE_CFG" <<'PY'
+python3 - "$CODEX_HOME/config.toml" "$OPENCODE_CFG" "$ROOT/data/mcp.json" <<'PY'
 import json, re, sys
 from pathlib import Path
 
-codex_path, oc_path = sys.argv[1], sys.argv[2]
+codex_path, oc_path, catalog_path = sys.argv[1], sys.argv[2], sys.argv[3]
+catalog = json.loads(Path(catalog_path).read_text())["servers"]
+
+def check_expected(agent, servers):
+    expected = {s["name"] for s in catalog if agent in s.get("agents", ["codex", "opencode"])}
+    missing = expected - set(servers)
+    if missing:
+        raise ValueError("missing catalog servers: " + ", ".join(sorted(missing)))
 
 # --- Codex ---------------------------------------------------------------
 try:
@@ -73,6 +80,7 @@ try:
     with open(codex_path, "rb") as fh:
         cfg = tomllib.load(fh)
     servers = cfg.get("mcp_servers", {})
+    check_expected("codex", servers)
     print(f"  codex:    parses, {len(servers)} mcp_servers ({', '.join(sorted(servers)) or 'none'})")
 except FileNotFoundError:
     print("  codex:    no config.toml (skipped)")
@@ -108,7 +116,10 @@ masked = "".join(out)
 stripped = re.sub(r",(\s*[}\]])", r"\1", masked)
 try:
     cfg = json.loads(stripped)
-    servers = cfg.get("mcp", {}).get("servers", {})
+    mcp = cfg.get("mcp", {})
+    servers = {key: value for key, value in mcp.items() if key != "servers"}
+    servers.update(mcp.get("servers", {}))
+    check_expected("opencode", servers)
     print(f"  opencode: parses, {len(servers)} servers ({', '.join(sorted(servers)) or 'none'})")
 except Exception as exc:
     print(f"  opencode: INVALID ({exc})")
