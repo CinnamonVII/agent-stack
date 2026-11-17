@@ -14,6 +14,7 @@ source "$ROOT/lib/common.sh"
 DO_SKILLS=1; DO_MCP=1; PURGE=0
 CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
 OPENCODE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
+AGY_CONFIG_DIR="${AGY_CONFIG_DIR:-$HOME/.gemini/config}"
 DATA_DIR="${AGENT_STACK_HOME:-$HOME/.local/share/agent-skills}"
 
 while [[ $# -gt 0 ]]; do
@@ -30,7 +31,7 @@ done
 if [[ "$DO_SKILLS" == "1" ]]; then
   info "Unlinking skills"
   removed=0
-  for t in "$CODEX_HOME/skills" "$OPENCODE_DIR/skills"; do
+  for t in "$CODEX_HOME/skills" "$OPENCODE_DIR/skills" "$AGY_CONFIG_DIR/skills"; do
     [[ -d "$t" ]] || continue
     for link in "$t"/*; do
       [[ -L "$link" ]] || continue

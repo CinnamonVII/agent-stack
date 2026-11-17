@@ -44,8 +44,10 @@ FORCE=0
 DRY_RUN=0
 TARGET_CODEX=1
 TARGET_OPENCODE=1
+TARGET_AGY=1
 CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
 OPENCODE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
+AGY_CONFIG_DIR="${AGY_CONFIG_DIR:-$HOME/.gemini/config}"
 DATA_DIR="${AGENT_STACK_HOME:-$HOME/.local/share/agent-skills}"
 
 usage() {
@@ -54,7 +56,7 @@ usage() {
 
 Flags:
   --skills | --mcp       restrict what gets installed (default: both)
-  --agent <name>         codex | opencode | both (default: both)
+  --agent <name>         codex | opencode | agy | both | all (default: all)
   --dry-run              print the plan, touch nothing
   --force                re-download skills that are already installed
   -h, --help             this text
@@ -73,10 +75,12 @@ while [[ $# -gt 0 ]]; do
     --skills)   DO_SKILLS=1; DO_MCP=0 ;;
     --mcp)      DO_SKILLS=0; DO_MCP=1 ;;
     --agent)    shift; case "${1:-}" in
-                  codex) TARGET_CODEX=1; TARGET_OPENCODE=0 ;;
-                  opencode) TARGET_CODEX=0; TARGET_OPENCODE=1 ;;
-                  both) TARGET_CODEX=1; TARGET_OPENCODE=1 ;;
-                  *) die "--agent expects codex|opencode|both" ;;
+                  codex) TARGET_CODEX=1; TARGET_OPENCODE=0; TARGET_AGY=0 ;;
+                  opencode) TARGET_CODEX=0; TARGET_OPENCODE=1; TARGET_AGY=0 ;;
+                  agy) TARGET_CODEX=0; TARGET_OPENCODE=0; TARGET_AGY=1 ;;
+                  both) TARGET_CODEX=1; TARGET_OPENCODE=1; TARGET_AGY=0 ;;
+                  all) TARGET_CODEX=1; TARGET_OPENCODE=1; TARGET_AGY=1 ;;
+                  *) die "--agent expects codex|opencode|agy|both|all" ;;
                 esac ;;
     --dry-run)  DRY_RUN=1 ;;
     --force)    FORCE=1 ;;

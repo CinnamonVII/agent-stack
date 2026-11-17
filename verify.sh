@@ -9,20 +9,21 @@ source "$ROOT/lib/common.sh"
 
 CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
 OPENCODE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
+AGY_CONFIG_DIR="${AGY_CONFIG_DIR:-$HOME/.gemini/config}"
 DATA_DIR="${AGENT_STACK_HOME:-$HOME/.local/share/agent-skills}"
 OPENCODE_CFG="$OPENCODE_DIR/opencode.jsonc"
 [[ -f "$OPENCODE_CFG" ]] || OPENCODE_CFG="$OPENCODE_DIR/opencode.json"
 
 fail=0
-printf '%-24s %-8s %-8s %-8s %s\n' "SKILL" "FILES" "CODEX" "OPENCODE" "DESCRIPTION"
+printf '%-24s %-8s %-8s %-8s %-8s %s\n' "SKILL" "FILES" "CODEX" "OPENCODE" "AGY" "DESCRIPTION"
 
-while IFS=$'\t' read -r id repo commit path license; do
-  [[ -z "${id:-}" || "$id" == \#* ]] && continue
-  dest="$DATA_DIR/$id"
+check_skill() {
+  local id="$1"
+  local dest="$DATA_DIR/$id"
 
-  files="ok"; [[ -f "$dest/SKILL.md" ]] || { files="MISSING"; fail=1; }
+  local files="ok"; [[ -f "$dest/SKILL.md" ]] || { files="MISSING"; fail=1; }
 
-  desc=""
+  local desc=""
   if [[ -f "$dest/SKILL.md" ]]; then
     desc="$(python3 - "$dest/SKILL.md" <<'PY'
 import sys, re
@@ -51,13 +52,28 @@ PY
     [[ "$desc" == no-* ]] && { files="BAD-FM"; fail=1; }
   fi
 
-  codex="ok"
+  local codex="ok"
   [[ -e "$CODEX_HOME/skills/$id/SKILL.md" ]] || { codex="MISSING"; fail=1; }
-  oc="ok"
+  local oc="ok"
   [[ -e "$OPENCODE_DIR/skills/$id/SKILL.md" ]] || { oc="MISSING"; fail=1; }
+  local agy="ok"
+  [[ -e "$AGY_CONFIG_DIR/skills/$id/SKILL.md" ]] || { agy="MISSING"; fail=1; }
 
-  printf '%-24s %-8s %-8s %-8s %s\n' "$id" "$files" "$codex" "$oc" "$desc"
+  printf '%-24s %-8s %-8s %-8s %-8s %s\n' "$id" "$files" "$codex" "$oc" "$agy" "$desc"
+}
+
+while IFS=$'\t' read -r id repo commit path license; do
+  [[ -z "${id:-}" || "$id" == \#* ]] && continue
+  check_skill "$id"
 done < "$ROOT/data/skills.lock.tsv"
+
+if [[ -d "$ROOT/skills" ]]; then
+  for dir in "$ROOT/skills"/*/; do
+    dir="${dir%/}"; id="$(basename "$dir")"
+    [[ -f "$dir/SKILL.md" ]] || continue
+    check_skill "$id"
+  done
+fi
 
 echo
 info "MCP configs"

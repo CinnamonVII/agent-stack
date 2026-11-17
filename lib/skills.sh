@@ -60,6 +60,31 @@ install_skills() {
     installed=$((installed + 1))
   done < "$lock"
 
+  if [[ -d "$ROOT/skills" ]]; then
+    local src id dest
+    for src in "$ROOT/skills"/*/; do
+      src="${src%/}"; id="$(basename "$src")"
+      [[ -f "$src/SKILL.md" ]] || continue
+      dest="$DATA_DIR/$id"
+      if [[ -f "$dest/SKILL.md" && "$FORCE" != "1" ]]; then
+        dim "  = $id (already installed)"
+        skipped=$((skipped + 1))
+        continue
+      fi
+      if [[ "$DRY_RUN" == "1" ]]; then
+        info "  + $id  <- local:skills/$id"
+        installed=$((installed + 1))
+        continue
+      fi
+      rm -rf "$dest"
+      mkdir -p "$dest"
+      cp -a "$src/." "$dest/"
+      write_local_provenance "$id" "$dest"
+      ok "  + $id  (local:skills/$id)"
+      installed=$((installed + 1))
+    done
+  fi
+
   log ""
   log "skills: $installed installed, $skipped already present, $failed failed"
   rm -rf "$tmp"
@@ -69,6 +94,21 @@ install_skills() {
   fi
 
   [[ "$failed" == "0" ]] || return 1
+}
+
+write_local_provenance() {
+  local id="$1" dest="$2"
+  cat > "$dest/PROVENANCE.md" <<EOF
+# PROVENANCE — $id
+
+| field | value |
+|---|---|
+| Source | Local bundled skill in \`skills/$id\` |
+| Installed | $(date -u +%Y-%m-%d) |
+| Installed by | https://github.com/${REPO_SLUG:-CinnamonVII/agent-stack} |
+
+Update: edit \`skills/$id/\`, then run \`install.sh --skills --force\`.
+EOF
 }
 
 apply_fixups() {
@@ -122,8 +162,9 @@ EOF
 
 link_skills() {
   local targets=()
-  [[ "$TARGET_CODEX" == "1" ]] && targets+=("$CODEX_HOME/skills")
-  [[ "$TARGET_OPENCODE" == "1" ]] && targets+=("$OPENCODE_DIR/skills")
+  [[ "${TARGET_CODEX:-1}" == "1" ]] && targets+=("$CODEX_HOME/skills")
+  [[ "${TARGET_OPENCODE:-1}" == "1" ]] && targets+=("$OPENCODE_DIR/skills")
+  [[ "${TARGET_AGY:-1}" == "1" ]] && targets+=("$AGY_CONFIG_DIR/skills")
   local linked=0
 
   local dir name
