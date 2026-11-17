@@ -8,6 +8,7 @@ frontend-design	anthropics/skills	dbd4588f9e1033efb41dad4bef2f7947c8993d44	skill
 frontend-ui-engineering	addyosmani/agent-skills	aeac41d4d005999432bb7312f7ff06383a91d59d	skills/frontend-ui-engineering	MIT
 game-ui-frontend	openai/plugins	0722921d5542fc593105c27bd52630babd8b8c2a	plugins/game-studio/skills/game-ui-frontend	MIT
 gh-fix-ci	openai/skills	49f948faa9258a0c61caceaf225e179651397431	skills/.curated/gh-fix-ci	Apache-2.0
+prune-tests	caldoai/skills	bd73b2ea5eb854ab8f0553fb41f77c8786f28f82	skills/prune-tests	MIT
 react-best-practices	vercel-labs/agent-skills	1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62	skills/react-best-practices	MIT
 requesting-code-review	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb7ded7a8b	skills/requesting-code-review	MIT
 senior-architect	borghei/Claude-Skills	2c12c7efaad13a70bdea6e205698a6c4f93a0682	engineering/senior-architect	MIT + Commons Clause

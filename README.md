@@ -24,7 +24,7 @@ itself into a temp dir when `data/` is missing.
 
 ## What you get
 
-**13 skills**, pinned by commit (see [`data/skills.lock.tsv`](data/skills.lock.tsv)):
+**14 skills**, pinned by commit (see [`data/skills.lock.tsv`](data/skills.lock.tsv)):
 
 | Skill | What it's for |
 |---|---|
@@ -40,6 +40,7 @@ itself into a temp dir when `data/` is missing.
 | `react-best-practices` | Vercel's React/Next performance rules |
 | `game-ui-frontend` | HUDs, menus, overlays that keep the playfield readable |
 | `gh-fix-ci` | inspect failing GitHub Actions checks and fix them |
+| `prune-tests` | prune tests that guard no behavior |
 | `error-resolver` | reproduce → isolate → fix a concrete failure |
 
 **14 MCP entries**, synchronized with the local configuration on 2026-11-05 and gated on local dependencies:
@@ -61,7 +62,7 @@ itself into a temp dir when `data/` is missing.
 | `notion` | remote | Separate OAuth login in each agent |
 | `cua_repl` | local | ChatGPT desktop app at `/usr/lib/chatgpt/ChatGPT` (Codex only, disabled) |
 
-The 13 shared skills retain their installed provenance commits. This snapshot
+The 14 shared skills retain their installed provenance commits. This snapshot
 excludes the deleted custom revision-sheet skill and app/plugin-managed skills.
 Skill pins are reproducible snapshots, not automatic upstream updates. Local npm
 commands using `@latest` or unversioned package names resolve at launch time.
