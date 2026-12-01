@@ -194,6 +194,13 @@
       "note": "Official hosted Notion MCP. Authenticate each agent separately using OAuth."
     },
     {
+      "name": "canva",
+      "type": "remote",
+      "url": "https://mcp.canva.com/mcp",
+      "enabled": true,
+      "note": "Official hosted Canva MCP for designs, assets, exports and comments. Sign in with OAuth on first use; no API key in config."
+    },
+    {
       "name": "cua_repl",
       "type": "local",
       "command": "/usr/lib/chatgpt/ChatGPT",

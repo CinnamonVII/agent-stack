@@ -48,9 +48,10 @@ class CurrentSetupTests(unittest.TestCase):
         codex = tomllib.loads(codex_text)['mcp_servers']
         oc_text = (self.home / '.config/opencode/opencode.json').read_text()
         oc = json.loads(oc_text)['mcp']['servers']
-        self.assertEqual(len(codex), 14)
-        self.assertEqual(len(oc), 12)
+        self.assertEqual(len(codex), 15)
+        self.assertEqual(len(oc), 13)
         self.assertEqual(codex['notion']['url'], 'https://mcp.notion.com/mcp')
+        self.assertEqual(codex['canva']['url'], 'https://mcp.canva.com/mcp')
         self.assertFalse(codex['ghidra']['enabled'])
         self.assertTrue(oc['ghidra'].get('enabled', True))
         self.assertTrue(codex['node_repl'].get('enabled', True))

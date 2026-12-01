@@ -47,7 +47,7 @@ itself into a temp dir when `data/` is missing.
 | `restrained-design` | bundled local: hard limits for restrained UI design |
 | `anti-slop-design` | bundled local: the same limits as a cleanup pass |
 
-**14 MCP entries**, synchronized with the local configuration on 2026-11-05 and gated on local dependencies:
+**15 MCP entries**, synchronized with the local configuration and gated on local dependencies:
 
 | Server | Type | Needs |
 |---|---|---|
@@ -64,6 +64,7 @@ itself into a temp dir when `data/` is missing.
 | `node_repl` | local | Node / `npx` (Codex only, enabled) |
 | `Roblox_Studio` | local | Vinegar Flatpak + running Roblox Studio |
 | `notion` | remote | Separate OAuth login in each agent |
+| `canva` | remote | Separate OAuth login in each agent |
 | `cua_repl` | local | ChatGPT desktop app at `/usr/lib/chatgpt/ChatGPT` (Codex only, disabled) |
 
 The 15 pinned skills retain their installed provenance commits. This snapshot
