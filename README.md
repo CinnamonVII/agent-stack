@@ -24,7 +24,7 @@ itself into a temp dir when `data/` is missing.
 
 ## What you get
 
-**14 skills**, pinned by commit (see [`data/skills.lock.tsv`](data/skills.lock.tsv)):
+**18 skills**: 15 pinned by commit (see [`data/skills.lock.tsv`](data/skills.lock.tsv)) and 3 bundled under [`skills/`](skills/):
 
 | Skill | What it's for |
 |---|---|
@@ -42,6 +42,10 @@ itself into a temp dir when `data/` is missing.
 | `gh-fix-ci` | inspect failing GitHub Actions checks and fix them |
 | `prune-tests` | prune tests that guard no behavior |
 | `error-resolver` | reproduce → isolate → fix a concrete failure |
+| `antialgorithm` | move away from the first, most average creative pick |
+| `webgpu-headless-chromium` | bundled local: headless WebGPU compute in Chromium |
+| `restrained-design` | bundled local: hard limits for restrained UI design |
+| `anti-slop-design` | bundled local: the same limits as a cleanup pass |
 
 **14 MCP entries**, synchronized with the local configuration on 2026-11-05 and gated on local dependencies:
 
@@ -62,7 +66,7 @@ itself into a temp dir when `data/` is missing.
 | `notion` | remote | Separate OAuth login in each agent |
 | `cua_repl` | local | ChatGPT desktop app at `/usr/lib/chatgpt/ChatGPT` (Codex only, disabled) |
 
-The 14 shared skills retain their installed provenance commits. This snapshot
+The 15 pinned skills retain their installed provenance commits. This snapshot
 excludes the deleted custom revision-sheet skill and app/plugin-managed skills.
 Skill pins are reproducible snapshots, not automatic upstream updates. Local npm
 commands using `@latest` or unversioned package names resolve at launch time.
@@ -145,13 +149,18 @@ the env reference — the installer will not do that for you.
 ## Adding a skill
 
 ```bash
-# 1. pin it
+# 1. pin it (use "." as the path for a single-skill repo root)
 printf '%s\t%s\t%s\t%s\t%s\n' my-skill owner/repo <sha> path/to/skill MIT >> data/skills.lock.tsv
 # 2. (only if upstream hardcodes a path) add a literal fixup
 printf '%s\t%s\t%s\n' my-skill 'old/literal/path' 'new/path' >> data/fixups.tsv
 # 3. install
 ./install.sh --skills && ./verify.sh
 ```
+
+Locally authored skills go under `skills/<id>/` instead, with no lock entry.
+The installer copies them into the skill store, writes local provenance, and
+links them into every agent. To update one, edit `skills/<id>/` and run
+`./install.sh --skills --force`.
 
 `data/fixups.tsv` exists because a few upstream skills reference files outside
 their own directory or hardcode `${CLAUDE_PLUGIN_ROOT}`. Each replacement is a

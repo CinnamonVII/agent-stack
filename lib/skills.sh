@@ -43,7 +43,11 @@ install_skills() {
 
     # codeload roots the tree at <repo>-<sha>/; locate the skill subpath.
     local src
-    src="$(find "$tmp/x" -type d -path "*/$path" -print -quit)"
+    if [[ "$path" == "." ]]; then
+      src="$(find "$tmp/x" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+    else
+      src="$(find "$tmp/x" -type d -path "*/$path" -print -quit)"
+    fi
     if [[ -z "$src" || ! -f "$src/SKILL.md" ]]; then
       warn "  x $id: '$path' has no SKILL.md at commit ${commit:0:10}"
       failed=$((failed + 1))

@@ -1,7 +1,9 @@
 # id	repo	commit	path	license
 # One skill per line. Tab-separated. `id` is also the installed directory name.
 # Keep commits pinned; the installer downloads exactly this tree from codeload.
+# path "." means the repository root (for single-skill repos).
 accessibility-auditor	davila7/claude-code-templates	f57964ebda91cdfb31755661ecea9395f30020f1	cli-tool/components/skills/creative-design/accessibility-auditor	MIT
+antialgorithm	mankidev/antialgorithm	dd4c56ae82b16c7524fbdcb825400a3a8308f21f	.	MIT
 codebase-orientation	thiientv/godmode	18622b24507c58e50506c62e17a88d228a2786cb	skills/codebase-orientation	MIT
 error-resolver	davila7/claude-code-templates	f57964ebda91cdfb31755661ecea9395f30020f1	cli-tool/components/skills/development/error-resolver	MIT
 frontend-design	anthropics/skills	dbd4588f9e1033efb41dad4bef2f7947c8993d44	skills/frontend-design	Apache-2.0
