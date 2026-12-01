@@ -77,11 +77,11 @@ fi
 
 echo
 info "MCP configs"
-python3 - "$CODEX_HOME/config.toml" "$OPENCODE_CFG" "$ROOT/data/mcp.json" <<'PY'
+python3 - "$CODEX_HOME/config.toml" "$OPENCODE_CFG" "$AGY_CONFIG_DIR/mcp_config.json" "$ROOT/data/mcp.json" <<'PY'
 import json, re, sys
 from pathlib import Path
 
-codex_path, oc_path, catalog_path = sys.argv[1], sys.argv[2], sys.argv[3]
+codex_path, oc_path, agy_path, catalog_path = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 catalog = json.loads(Path(catalog_path).read_text())["servers"]
 
 def check_expected(agent, servers):
@@ -139,6 +139,18 @@ try:
     print(f"  opencode: parses, {len(servers)} servers ({', '.join(sorted(servers)) or 'none'})")
 except Exception as exc:
     print(f"  opencode: INVALID ({exc})")
+    raise SystemExit(1)
+
+# --- Antigravity ----------------------------------------------------------
+try:
+    cfg = json.loads(Path(agy_path).read_text(encoding="utf-8"))
+    servers = cfg.get("mcpServers", {})
+    check_expected("agy", servers)
+    print(f"  agy:      parses, {len(servers)} mcpServers ({', '.join(sorted(servers)) or 'none'})")
+except FileNotFoundError:
+    print("  agy:      no mcp_config.json (skipped)")
+except Exception as exc:
+    print(f"  agy:      INVALID ({exc})")
     raise SystemExit(1)
 PY
 mcp_rc=$?

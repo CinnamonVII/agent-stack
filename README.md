@@ -134,8 +134,13 @@ Configs are **merged, not replaced**:
   `mcp.<name>` entries are also recognized to avoid duplicates. Your comments, key
   order, formatting and unrelated settings survive. Backups are written to
   `<config>.bak.<timestamp>` before any change.
+- **Antigravity** — servers are inserted into `mcpServers` in
+  `$AGY_CONFIG_DIR/mcp_config.json` with the same text-preserving merge. Existing
+  entries, including ones you added with `agy mcp add`, are left untouched. AGY
+  has no env expansion for auth headers, so remote servers needing a token must
+  be authenticated with `agy mcp add --header` on a fresh machine.
 
-Every edit is validated before it lands: TOML is parsed with `tomllib`, JSONC is
+Every edit is validated before it lands: TOML is parsed with `tomllib`, JSON is
 brace-checked and every inserted key is re-read to confirm it exists.
 
 ## Secrets

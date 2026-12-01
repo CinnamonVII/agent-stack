@@ -48,10 +48,16 @@ class CurrentSetupTests(unittest.TestCase):
         codex = tomllib.loads(codex_text)['mcp_servers']
         oc_text = (self.home / '.config/opencode/opencode.json').read_text()
         oc = json.loads(oc_text)['mcp']['servers']
+        agy_path = self.home / '.gemini/config/mcp_config.json'
+        agy = json.loads(agy_path.read_text())['mcpServers']
         self.assertEqual(len(codex), 15)
         self.assertEqual(len(oc), 13)
+        self.assertEqual(len(agy), 13)
         self.assertEqual(codex['notion']['url'], 'https://mcp.notion.com/mcp')
         self.assertEqual(codex['canva']['url'], 'https://mcp.canva.com/mcp')
+        self.assertEqual(agy['canva']['serverUrl'], 'https://mcp.canva.com/mcp')
+        self.assertNotIn('node_repl', agy)
+        self.assertNotIn('cua_repl', agy)
         self.assertFalse(codex['ghidra']['enabled'])
         self.assertTrue(oc['ghidra'].get('enabled', True))
         self.assertTrue(codex['node_repl'].get('enabled', True))
@@ -72,7 +78,8 @@ class CurrentSetupTests(unittest.TestCase):
         self.install()
         helper = self.home / '.local/bin/roblox-studio-mcp'
         helper.write_text('#!/bin/sh\necho user-launcher\n')
-        paths = [self.home / '.codex/config.toml', self.home / '.config/opencode/opencode.json']
+        paths = [self.home / '.codex/config.toml', self.home / '.config/opencode/opencode.json',
+                 self.home / '.gemini/config/mcp_config.json']
         before = [p.read_bytes() for p in paths]
         self.install()
         self.assertEqual(before, [p.read_bytes() for p in paths])
@@ -82,6 +89,7 @@ class CurrentSetupTests(unittest.TestCase):
         self.install('--dry-run')
         self.assertFalse((self.home / '.codex').exists())
         self.assertFalse((self.home / '.config').exists())
+        self.assertFalse((self.home / '.gemini/config').exists())
         self.assertFalse((self.home / '.local/bin/roblox-studio-mcp').exists())
 
     def test_missing_local_binaries_disable_optional_servers(self):

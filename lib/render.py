@@ -182,6 +182,36 @@ def insert_into_object(text: str, masked: str, open_idx: int, close_idx: int, en
     return text[: k + 1] + ",\n" + ",\n".join(rendered) + tail + text[close_idx:]
 
 
+def json_root_merge(text: str, key: str, servers: list[tuple[str, dict]]) -> tuple[str, list[str], list[str]]:
+    """Add servers to a top-level object, preserving the rest of the JSON text."""
+    masked = mask_jsonc(text)
+    obj = find_object(masked, key)
+    if obj is None:
+        root = masked.find("{")
+        if root < 0:
+            raise ValueError("config does not look like a JSON object")
+        payload = {n: o for n, o in servers}
+        entry = render_jsonc_entry(key, payload, 2)
+        inner_empty = masked[root + 1 : masked.rfind("}")].strip() == ""
+        sep = "" if inner_empty else ","
+        block = sep + "\n" + entry
+        end = masked.rfind("}")
+        text = text[:end].rstrip().rstrip(",") + block + "\n" + text[end:]
+        return text, [n for n, _ in servers], []
+    existing = set(object_keys(masked, obj[0]))
+    todo = [(n, o) for n, o in servers if n not in existing]
+    skipped = [n for n, _ in servers if n in existing]
+    if todo:
+        text = insert_into_object(text, masked, obj[0], obj[1], todo)
+    masked2 = mask_jsonc(text)
+    obj2 = find_object(masked2, key)
+    keys = set(object_keys(masked2, obj2[0]))
+    missing = [n for n, _ in todo if n not in keys]
+    if missing:
+        raise ValueError("insertion failed for: %s" % ", ".join(missing))
+    return text, [n for n, _ in todo], skipped
+
+
 def jsonc_merge(text: str, servers: list[tuple[str, dict]]) -> tuple[str, list[str], list[str]]:
     masked = mask_jsonc(text)
     added: list[str] = []
@@ -329,6 +359,30 @@ def shape_opencode(server: dict, uvx: str | None = None) -> dict:
     return out
 
 
+def shape_agy(server: dict, npx: str | None, uvx: str | None) -> dict:
+    """Antigravity's mcp_config.json uses a flat per-server entry."""
+    out: dict = {}
+    if server["type"] == "remote":
+        out["serverUrl"] = server["url"]
+        # AGY has no env expansion for headers. Auth-bearing entries keep any
+        # existing local configuration; fresh installs need `agy mcp add`.
+    else:
+        command = server["command"]
+        if command == "npx" and npx:
+            command = npx
+        elif command == "uvx" and uvx:
+            command = uvx
+        out["command"] = os.path.expanduser(command)
+        args = server.get("args") or []
+        if args:
+            out["args"] = list(args)
+        env = server.get("env") or {}
+        if env:
+            out["env"] = {k: os.path.expanduser(str(v)) for k, v in env.items()}
+    out["disabled"] = server.get("enabled") is False
+    return out
+
+
 def shape_codex(server: dict) -> dict:
     return server
 
@@ -419,14 +473,16 @@ def entry_spans(masked: str, open_idx: int, close_idx: int) -> list[tuple[str, i
     return spans
 
 
-def jsonc_remove(text: str, names: set[str]) -> tuple[str, list[str]]:
+def jsonc_remove(text: str, names: set[str], key_path: tuple[str, ...] = ("mcp", "servers")) -> tuple[str, list[str]]:
     masked = mask_jsonc(text)
-    mcp = find_object(masked, "mcp")
-    if mcp is None:
+    obj = find_object(masked, key_path[0])
+    if obj is None:
         return text, []
-    servers = find_object(masked, "servers", within=mcp)
-    if servers is None:
-        return text, []
+    for key in key_path[1:]:
+        obj = find_object(masked, key, within=obj)
+        if obj is None:
+            return text, []
+    servers = obj
 
     removed: list[str] = []
     spans = entry_spans(masked, servers[0], servers[1])
@@ -469,7 +525,7 @@ def toml_remove(text: str, names: set[str]) -> tuple[str, list[str]]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--agent", required=True, choices=["codex", "opencode"])
+    ap.add_argument("--agent", required=True, choices=["codex", "opencode", "agy"])
     ap.add_argument("--config", required=True)
     ap.add_argument("--mcp", required=True)
     ap.add_argument("--npx", default=None)
@@ -483,7 +539,7 @@ def main() -> int:
     servers = []
     unmet: list[list[str]] = []
     for s in catalog["servers"]:
-        if args.agent not in s.get("agents", ["codex", "opencode"]):
+        if args.agent not in s.get("agents", ["codex", "opencode", "agy"]):
             continue
         s = dict(s)
         s.update(s.pop("overrides", {}).get(args.agent, {}))
@@ -498,13 +554,17 @@ def main() -> int:
     text = ""
     if os.path.exists(path):
         text = open(path, encoding="utf-8").read()
-    else:
-        text = '{\n  "$schema": "https://opencode.ai/config.json"\n}\n' if args.agent == "opencode" else ""
+    elif args.agent == "opencode":
+        text = '{\n  "$schema": "https://opencode.ai/config.json"\n}\n'
+    elif args.agent == "agy":
+        text = '{\n  "mcpServers": {}\n}\n'
 
     if args.remove:
         names = {n.strip() for n in args.remove.split(",") if n.strip()}
         if args.agent == "opencode":
             new_text, removed = jsonc_remove(text, names)
+        elif args.agent == "agy":
+            new_text, removed = jsonc_remove(text, names, ("mcpServers",))
         else:
             new_text, removed = toml_remove(text, names)
         result = {"agent": args.agent, "config": path, "removed": removed, "backup": None}
@@ -524,6 +584,9 @@ def main() -> int:
     if args.agent == "opencode":
         payload = [(n, shape_opencode(s, args.uvx)) for n, s in servers]
         new_text, added, skipped = jsonc_merge(text, payload)
+    elif args.agent == "agy":
+        payload = [(n, shape_agy(s, args.npx, args.uvx)) for n, s in servers]
+        new_text, added, skipped = json_root_merge(text, "mcpServers", payload)
     else:
         payload = [(n, shape_codex(s)) for n, s in servers]
         new_text, added, skipped = toml_merge(text, payload, args.npx, args.uvx)

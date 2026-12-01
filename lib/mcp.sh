@@ -25,6 +25,9 @@ install_mcp() {
     [[ -f "$cfg" ]] || cfg="$OPENCODE_DIR/opencode.json"
     render_agent opencode "$cfg" "$npx_path" "$uvx_path" || rc=1
   fi
+  if [[ "$TARGET_AGY" == "1" ]]; then
+    render_agent agy "$AGY_CONFIG_DIR/mcp_config.json" "$npx_path" "$uvx_path" || rc=1
+  fi
   return $rc
 }
 
