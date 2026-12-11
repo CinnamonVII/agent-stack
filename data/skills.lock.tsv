@@ -25,3 +25,48 @@ verification-before-completion	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb
 using-git-worktrees	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb7ded7a8b	skills/using-git-worktrees	MIT
 receiving-code-review	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb7ded7a8b	skills/receiving-code-review	MIT
 gh	cli/cli	205239fd8fa51df92ab47bd93b62aa2b230a07be	skills/gh	MIT
+# --- Notion official skills (notion-cookbook, MIT) ---
+build-my-engineering-wiki	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/build-my-engineering-wiki	MIT
+create-my-team-handbook	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/create-my-team-handbook	MIT
+database-designer	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/database-designer	MIT
+knowledge-capture	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/knowledge-capture	MIT
+meeting-prep	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/meeting-prep	MIT
+organize-my-semester	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/organize-my-semester	MIT
+plan-and-track-work	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/plan-and-track-work	MIT
+plan-marketing-campaigns	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/plan-marketing-campaigns	MIT
+research-documentation	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/research-documentation	MIT
+set-up-my-project	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/set-up-my-project	MIT
+setup	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/setup	MIT
+spec-to-implementation	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/spec-to-implementation	MIT
+weekly-project-digest	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	skills/mcp-clients/weekly-project-digest	MIT
+# --- Notion official skills (cursor-notion-plugin; upstream has no LICENSE file) ---
+create-database-row	makenotion/cursor-notion-plugin	b4d94521dd65e2a52b9400f6eb2681cb6c34f16a	skills/create-database-row	Unspecified
+create-page	makenotion/cursor-notion-plugin	b4d94521dd65e2a52b9400f6eb2681cb6c34f16a	skills/create-page	Unspecified
+create-task	makenotion/cursor-notion-plugin	b4d94521dd65e2a52b9400f6eb2681cb6c34f16a	skills/create-task	Unspecified
+database-query	makenotion/cursor-notion-plugin	b4d94521dd65e2a52b9400f6eb2681cb6c34f16a	skills/database-query	Unspecified
+find	makenotion/cursor-notion-plugin	b4d94521dd65e2a52b9400f6eb2681cb6c34f16a	skills/find	Unspecified
+search	makenotion/cursor-notion-plugin	b4d94521dd65e2a52b9400f6eb2681cb6c34f16a	skills/search	Unspecified
+tasks-build	makenotion/cursor-notion-plugin	b4d94521dd65e2a52b9400f6eb2681cb6c34f16a	skills/tasks-build	Unspecified
+tasks-explain-diff	makenotion/cursor-notion-plugin	b4d94521dd65e2a52b9400f6eb2681cb6c34f16a	skills/tasks-explain-diff	Unspecified
+tasks-plan	makenotion/cursor-notion-plugin	b4d94521dd65e2a52b9400f6eb2681cb6c34f16a	skills/tasks-plan	Unspecified
+tasks-setup	makenotion/cursor-notion-plugin	b4d94521dd65e2a52b9400f6eb2681cb6c34f16a	skills/tasks-setup	Unspecified
+# --- Notion official skills (makenotion/skills, MIT) ---
+notion-cli	makenotion/skills	10e976aa591995fd60c75ef13beba1a8aa827fcc	skills/notion-cli	MIT
+notion-apps	makenotion/skills	10e976aa591995fd60c75ef13beba1a8aa827fcc	skills/notion-apps	MIT
+# --- Notion app-building skills (notion-cookbook, MIT) ---
+notion-app-connections	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	apps/agents/skills/connections	MIT
+notion-app-custom-blocks	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	apps/agents/skills/custom-blocks	MIT
+notion-app-notion-as-code	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	apps/agents/skills/notion-as-code	MIT
+notion-app-sketch	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	apps/agents/skills/sketch	MIT
+notion-app-sync	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	apps/agents/skills/sync	MIT
+notion-app-workflow	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	apps/agents/skills/workflow	MIT
+# --- Notion worker skills (notion-cookbook, MIT) ---
+notion-worker-auth-guide	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	workers/agents/skills/auth-guide	MIT
+notion-worker-custom-blocks	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	workers/agents/skills/custom-blocks	MIT
+notion-worker-sync	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	workers/agents/skills/sync	MIT
+notion-worker-sync-debug	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	workers/agents/skills/sync-debug	MIT
+notion-worker-sync-guide	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	workers/agents/skills/sync-guide	MIT
+notion-worker-sync-validate	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	workers/agents/skills/sync-validate	MIT
+notion-worker-workflow	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	workers/agents/skills/workflow	MIT
+notion-worker-workflow-guide	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	workers/agents/skills/workflow-guide	MIT
+notion-worker-workflow-validate	makenotion/notion-cookbook	9336410b5ec65899cc8fc51d95b4b384617a21b6	workers/agents/skills/workflow-validate	MIT

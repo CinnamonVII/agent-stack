@@ -24,7 +24,7 @@ itself into a temp dir when `data/` is missing.
 
 ## What you get
 
-**32 skills**: 23 pinned by commit (see [`data/skills.lock.tsv`](data/skills.lock.tsv)) and 9 bundled under [`skills/`](skills/):
+**72 skills**: 63 pinned by commit (see [`data/skills.lock.tsv`](data/skills.lock.tsv)) and 9 bundled under [`skills/`](skills/):
 
 | Skill | What it's for |
 |---|---|
