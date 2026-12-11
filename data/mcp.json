@@ -6,7 +6,8 @@
       "type": "remote",
       "url": "https://mcp.context7.com/mcp",
       "enabled": true,
-      "note": "Up-to-date library docs. No auth."
+      "note": "Up-to-date library docs. No auth.",
+      "args": []
     },
     {
       "name": "github",
@@ -17,14 +18,16 @@
         "env": "GITHUB_MCP_PAT",
         "scheme": "bearer"
       },
-      "note": "Needs a fine-grained PAT in $GITHUB_MCP_PAT. Never hardcode the token."
+      "note": "Needs a fine-grained PAT in $GITHUB_MCP_PAT. Never hardcode the token.",
+      "args": []
     },
     {
       "name": "todoist",
       "type": "remote",
       "url": "https://ai.todoist.net/mcp",
       "enabled": true,
-      "note": "OAuth on first use."
+      "note": "OAuth on first use.",
+      "args": []
     },
     {
       "name": "chrome-devtools",
@@ -32,7 +35,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "chrome-devtools-mcp@latest"
+        "chrome-devtools-mcp@1.12.0"
       ],
       "requires": [
         "node"
@@ -46,7 +49,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@playwright/mcp@latest"
+        "@playwright/mcp@0.0.84"
       ],
       "requires": [
         "node"
@@ -60,7 +63,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@blizzy/mcp-task-manager"
+        "@blizzy/mcp-task-manager@0.12.1"
       ],
       "requires": [
         "node"
@@ -75,10 +78,10 @@
       "args": [
         "--isolated",
         "--with",
-        "mcp<1.7",
+        "mcp==1.6.0",
         "--with",
-        "pydantic<2.12",
-        "semgrep-mcp"
+        "pydantic==2.11.10",
+        "semgrep-mcp==0.9.0"
       ],
       "requires": [
         "uv"
@@ -91,7 +94,7 @@
       "type": "local",
       "command": "uvx",
       "args": [
-        "mcp-for-blender"
+        "mcp-for-blender==2.2.7"
       ],
       "env": {
         "BLENDER_HOST": "localhost",
@@ -146,7 +149,8 @@
         "codex": {
           "enabled": false
         }
-      }
+      },
+      "args": []
     },
     {
       "name": "node_repl",
@@ -154,7 +158,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@qwen-code/node-repl-mcp"
+        "@qwen-code/node-repl-mcp@0.27.0"
       ],
       "requires": [
         "node"
@@ -173,7 +177,7 @@
         "path:~/.local/bin/roblox-studio-mcp",
         "command:flatpak"
       ],
-      "enabled": true,
+      "enabled": false,
       "overrides": {
         "codex": {
           "tools": {
@@ -184,14 +188,16 @@
           "startup_timeout_sec": null
         }
       },
-      "note": "Vinegar Flatpak launcher bundled in scripts/roblox-studio-mcp. Open Studio before connecting."
+      "note": "Vinegar Flatpak launcher bundled in scripts/roblox-studio-mcp. Disabled: Vinegar is not installed on this machine.",
+      "args": []
     },
     {
       "name": "notion",
       "type": "remote",
       "url": "https://mcp.notion.com/mcp",
       "enabled": true,
-      "note": "Official hosted Notion MCP. Authenticate each agent separately using OAuth."
+      "note": "Official hosted Notion MCP. Authenticate each agent separately using OAuth.",
+      "args": []
     },
     {
       "name": "canva",
@@ -216,7 +222,123 @@
         "codex": {
           "startup_timeout_sec": null
         }
-      }
+      },
+      "args": []
+    },
+    {
+      "name": "serena",
+      "type": "local",
+      "command": "~/.local/bin/serena",
+      "args": [
+        "start-mcp-server",
+        "--context",
+        "agent-stack",
+        "--enable-web-dashboard",
+        "false",
+        "--open-web-dashboard",
+        "false",
+        "--agent-interface",
+        "tools"
+      ],
+      "requires": [
+        "path:~/.local/bin/serena",
+        "path:~/.serena/contexts/agent-stack.yml"
+      ],
+      "enabled": true,
+      "note": "Pinned serena ede329aaf0c824bea75455a2926f01420d7aa620. Activate the intended project explicitly. Memory and onboarding tools excluded; master-mcp owns memory."
+    },
+    {
+      "name": "postgres",
+      "type": "local",
+      "command": "~/.local/share/agent-stack-tools/node_modules/.bin/postgres-mcp",
+      "args": [
+        "run"
+      ],
+      "requires": [
+        "path:~/.local/share/agent-stack-tools/node_modules/.bin/postgres-mcp",
+        "path:~/.config/agent-stack/postgres-readonly.ready"
+      ],
+      "enabled": false,
+      "note": "@microsoft/postgres-mcp 0.3.0. Enable only after creating access_mode: ro profiles with a read-only DB role; ready marker records manual verification."
+    },
+    {
+      "name": "railway",
+      "type": "local",
+      "command": "~/.local/bin/railway",
+      "args": [
+        "mcp"
+      ],
+      "requires": [
+        "path:~/.local/bin/railway",
+        "path:~/.config/agent-stack/railway.ready"
+      ],
+      "enabled": false,
+      "note": "Railway CLI 5.71.0 replaces deprecated @railway/mcp-server. Needs railway login; deployment changes require explicit task authorization."
+    },
+    {
+      "name": "sentry",
+      "type": "remote",
+      "url": "https://mcp.sentry.dev/mcp",
+      "enabled": false,
+      "requires": [
+        "path:~/.config/agent-stack/sentry.ready"
+      ],
+      "note": "Hosted Sentry service, OAuth and project instrumentation required; service version controlled by Sentry."
+    },
+    {
+      "name": "rust-analyzer",
+      "type": "local",
+      "command": "~/.cargo/bin/rust-analyzer-mcp",
+      "requires": [
+        "path:~/.cargo/bin/rust-analyzer-mcp",
+        "command:rust-analyzer"
+      ],
+      "enabled": false,
+      "note": "Pinned zeenix/rust-analyzer-mcp 6b0e839d06017a5a5ac6b4e28a4a5bf389e53993. Enable in Rust profile to compare with Serena."
+    },
+    {
+      "name": "grafana",
+      "type": "local",
+      "command": "~/.local/bin/mcp-grafana",
+      "args": [
+        "--disable-write"
+      ],
+      "requires": [
+        "path:~/.local/bin/mcp-grafana",
+        "env:GRAFANA_URL",
+        "env:GRAFANA_SERVICE_ACCOUNT_TOKEN"
+      ],
+      "enabled": false,
+      "note": "Grafana MCP v2.2.0. Read-only service account and existing backend required. Inherit credentials from environment."
+    },
+    {
+      "name": "docker-gateway",
+      "type": "local",
+      "command": "~/.docker/cli-plugins/docker-mcp",
+      "args": [
+        "gateway",
+        "run"
+      ],
+      "requires": [
+        "path:~/.docker/cli-plugins/docker-mcp",
+        "command:docker",
+        "path:~/.config/agent-stack/docker-gateway.ready"
+      ],
+      "enabled": false,
+      "note": "Docker MCP Gateway v0.44.3 installed as CLI plugin; Docker not installed. Existing Podman remains unchanged. Enable after configuring a gateway catalog."
+    },
+    {
+      "name": "master-mcp",
+      "type": "local",
+      "command": "node",
+      "args": [
+        "~/master-mcp/dist/index.js"
+      ],
+      "requires": [
+        "path:~/master-mcp/dist/index.js"
+      ],
+      "enabled": true,
+      "note": "Existing project engineering memory, built from local checkout."
     }
   ]
 }

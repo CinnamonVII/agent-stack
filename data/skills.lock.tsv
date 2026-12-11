@@ -17,3 +17,11 @@ senior-architect	borghei/Claude-Skills	2c12c7efaad13a70bdea6e205698a6c4f93a0682	
 systematic-debugging	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb7ded7a8b	skills/systematic-debugging	MIT
 ui-ux-pro-max	nextlevelbuilder/ui-ux-pro-max-skill	28b3b8dee8c976df4fa3e94aed4e092ad43fcb03	.claude/skills/ui-ux-pro-max	MIT
 writing-plans	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb7ded7a8b	skills/writing-plans	MIT
+rust-best-practices	morganlinton/BeautifulRust	edd3e86087eda07983251056508fe3b8856d85d7	skills/rust-best-practices	MIT
+rust-review	morganlinton/BeautifulRust	edd3e86087eda07983251056508fe3b8856d85d7	skills/rust-review	MIT
+rust-port	morganlinton/BeautifulRust	edd3e86087eda07983251056508fe3b8856d85d7	skills/rust-port	MIT
+test-driven-development	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb7ded7a8b	skills/test-driven-development	MIT
+verification-before-completion	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb7ded7a8b	skills/verification-before-completion	MIT
+using-git-worktrees	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb7ded7a8b	skills/using-git-worktrees	MIT
+receiving-code-review	obra/superpowers	2ce8aa15d05bd57213e6f746f953aafb7ded7a8b	skills/receiving-code-review	MIT
+gh	cli/cli	205239fd8fa51df92ab47bd93b62aa2b230a07be	skills/gh	MIT

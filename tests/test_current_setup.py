@@ -50,9 +50,9 @@ class CurrentSetupTests(unittest.TestCase):
         oc = json.loads(oc_text)['mcp']['servers']
         agy_path = self.home / '.gemini/config/mcp_config.json'
         agy = json.loads(agy_path.read_text())['mcpServers']
-        self.assertEqual(len(codex), 15)
-        self.assertEqual(len(oc), 13)
-        self.assertEqual(len(agy), 13)
+        self.assertEqual(len(codex), 23)
+        self.assertEqual(len(oc), 21)
+        self.assertEqual(len(agy), 21)
         self.assertEqual(codex['notion']['url'], 'https://mcp.notion.com/mcp')
         self.assertEqual(codex['canva']['url'], 'https://mcp.canva.com/mcp')
         self.assertEqual(agy['canva']['serverUrl'], 'https://mcp.canva.com/mcp')
@@ -91,6 +91,13 @@ class CurrentSetupTests(unittest.TestCase):
         self.assertFalse((self.home / '.config').exists())
         self.assertFalse((self.home / '.gemini/config').exists())
         self.assertFalse((self.home / '.local/bin/roblox-studio-mcp').exists())
+
+    def test_serena_context_customization_survives_reinstall(self):
+        self.install()
+        context = self.home / '.serena/contexts/agent-stack.yml'
+        context.write_text('# custom context\n')
+        self.install()
+        self.assertEqual(context.read_text(), '# custom context\n')
 
     def test_missing_local_binaries_disable_optional_servers(self):
         (self.home / '.local/bin/ghidra-mcp').unlink()

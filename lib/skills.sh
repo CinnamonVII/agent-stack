@@ -94,7 +94,21 @@ install_skills() {
   rm -rf "$tmp"
 
   if [[ "$DRY_RUN" != "1" ]]; then
+    # Repository-maintained skills are versioned with this checkout.
+    local bundled name
+    for bundled in "$ROOT"/skills/*/; do
+      [[ -f "$bundled/SKILL.md" ]] || continue
+      name="$(basename "$bundled")"
+      mkdir -p "$DATA_DIR/$name"
+      cp -a "$bundled/." "$DATA_DIR/$name/" || return 1
+    done
     link_skills
+  else
+    local bundled
+    for bundled in "$ROOT"/skills/*/; do
+      [[ -f "$bundled/SKILL.md" ]] || continue
+      info "  + bundled $(basename "$bundled") <- $bundled"
+    done
   fi
 
   [[ "$failed" == "0" ]] || return 1

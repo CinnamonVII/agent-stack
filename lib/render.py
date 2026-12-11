@@ -95,6 +95,25 @@ def match_brace(masked: str, open_idx: int) -> int:
     raise ValueError("unbalanced braces")
 
 
+def parse_jsonc(text: str) -> dict:
+    """Validate JSONC comments and trailing commas without touching strings."""
+    masked = mask_jsonc(text)
+    out = list(masked)
+    i = 0
+    while i < len(masked):
+        if masked[i] == '"':
+            i = skip_string(masked, i) + 1
+            continue
+        if masked[i] == ',':
+            j = i + 1
+            while j < len(masked) and masked[j].isspace():
+                j += 1
+            if j < len(masked) and masked[j] in '}]':
+                out[i] = ' '
+        i += 1
+    return json.loads(''.join(out))
+
+
 def object_keys(masked: str, open_idx: int) -> list[str]:
     """Top-level keys of the object whose '{' is at open_idx."""
     keys: list[str] = []
@@ -179,7 +198,9 @@ def insert_into_object(text: str, masked: str, open_idx: int, close_idx: int, en
     k = close_idx - 1
     while k > open_idx and masked[k] in " \t\r\n":
         k -= 1
-    return text[: k + 1] + ",\n" + ",\n".join(rendered) + tail + text[close_idx:]
+    separator = "" if masked[k] == "," else ","
+    suffix = text[k + 1:close_idx].rstrip()
+    return text[: k + 1] + separator + suffix + "\n" + ",\n".join(rendered) + tail + text[close_idx:]
 
 
 def json_root_merge(text: str, key: str, servers: list[tuple[str, dict]]) -> tuple[str, list[str], list[str]]:
@@ -280,7 +301,7 @@ def toml_entry(name: str, server: dict, npx: str | None, uvx: str | None) -> str
         elif cmd == "uvx" and uvx:
             cmd = uvx
         lines.append("command = %s" % toml_str(os.path.expanduser(cmd)))
-        args = server.get("args") or []
+        args = [os.path.expanduser(a) for a in server.get("args") or []]
         if args:
             lines.append("args = [%s]" % ", ".join(toml_str(a) for a in args))
         if server.get("startup_timeout_sec", 120.0) is not None:
@@ -350,7 +371,7 @@ def shape_opencode(server: dict, uvx: str | None = None) -> dict:
             out["oauth"] = False
     else:
         command = uvx if server["command"] == "uvx" and uvx else server["command"]
-        cmd = [os.path.expanduser(command)] + list(server.get("args") or [])
+        cmd = [os.path.expanduser(command)] + [os.path.expanduser(a) for a in server.get("args") or []]
         out["command"] = cmd
         if server.get("env"):
             out["environment"] = {k: os.path.expanduser(str(v)) for k, v in server["env"].items()}
@@ -389,6 +410,8 @@ def shape_codex(server: dict) -> dict:
 
 # --------------------------------------------------------------------------
 def requirement_ok(req: str) -> bool:
+    if req.startswith("env:"):
+        return bool(os.environ.get(req[4:]))
     if req == "node":
         return shutil.which("npx") is not None
     if req == "uv":
@@ -401,6 +424,8 @@ def requirement_ok(req: str) -> bool:
 
 
 def requirement_hint(req: str) -> str:
+    if req.startswith("env:"):
+        return "%s is not set" % req[4:]
     if req == "node":
         return "npx not found (install Node.js)"
     if req == "uv":
@@ -511,11 +536,12 @@ def jsonc_remove(text: str, names: set[str], key_path: tuple[str, ...] = ("mcp",
 
 
 def toml_remove(text: str, names: set[str]) -> tuple[str, list[str]]:
-    text = strip_managed_block(text)
+    # Keep non-target servers from the managed block during profile changes.
+    text = text.replace(BEGIN, "").replace(END, "")
     parts = re.split(r"(?m)^(?=\[)", text)
     keep, removed = [], []
     for part in parts:
-        m = re.match(r"\[mcp_servers\.([A-Za-z0-9_-]+)(?:\.env)?\]", part)
+        m = re.match(r"\[mcp_servers\.([A-Za-z0-9_-]+)(?:\.[^\]]+)?\]", part)
         if m and m.group(1) in names:
             removed.append(m.group(1))
             continue

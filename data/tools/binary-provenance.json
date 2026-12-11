@@ -1,0 +1,26 @@
+[
+  {
+    "repo": "docker/mcp-gateway",
+    "version": "v0.44.3",
+    "url": "https://github.com/docker/mcp-gateway/releases/download/v0.44.3/docker-mcp-linux-amd64.tar.gz",
+    "sha256": "e4df4c2dcc013011519da70a546589d8db0c1461a0050070239339675cfca98c",
+    "upstream_digest": "sha256:e4df4c2dcc013011519da70a546589d8db0c1461a0050070239339675cfca98c",
+    "installed": "/home/deck/.docker/cli-plugins/docker-mcp"
+  },
+  {
+    "repo": "grafana/mcp-grafana",
+    "version": "v2.2.0",
+    "url": "https://github.com/grafana/mcp-grafana/releases/download/v2.2.0/mcp-grafana_Linux_x86_64.tar.gz",
+    "sha256": "f93bfbd94cde68cc2e43cf5ba55da4f8e28b1a36b14fb14dadd566fc36b1312b",
+    "upstream_digest": "sha256:f93bfbd94cde68cc2e43cf5ba55da4f8e28b1a36b14fb14dadd566fc36b1312b",
+    "installed": "/home/deck/.local/bin/mcp-grafana"
+  },
+  {
+    "repo": "railwayapp/cli",
+    "version": "v5.71.0",
+    "url": "https://github.com/railwayapp/cli/releases/download/v5.71.0/railway-v5.71.0-x86_64-unknown-linux-musl.tar.gz",
+    "sha256": "2e682fd2ddf8d6fdf9e46d9d99d99646ff0022a6abb0c2bca93011348a269fb9",
+    "upstream_digest": "sha256:2e682fd2ddf8d6fdf9e46d9d99d99646ff0022a6abb0c2bca93011348a269fb9",
+    "installed": "/home/deck/.local/bin/railway"
+  }
+]

@@ -2,6 +2,12 @@
 # MCP config installation: one renderer, two agent formats.
 
 install_mcp() {
+  if [[ "$DRY_RUN" != "1" ]]; then
+    mkdir -p "$HOME/.serena/contexts"
+    if [[ ! -e "$HOME/.serena/contexts/agent-stack.yml" ]]; then
+      cp "$ROOT/data/serena-context.yml" "$HOME/.serena/contexts/agent-stack.yml"
+    fi
+  fi
   # Preserve an existing launcher; install the bundled Vinegar helper on Linux.
   local roblox_launcher="$HOME/.local/bin/roblox-studio-mcp"
   if [[ ! -e "$roblox_launcher" ]] && have flatpak; then

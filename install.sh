@@ -40,6 +40,7 @@ source "$ROOT/lib/mcp.sh"
 
 DO_SKILLS=1
 DO_MCP=1
+DO_TOOLS=0
 FORCE=0
 DRY_RUN=0
 TARGET_CODEX=1
@@ -56,6 +57,7 @@ usage() {
 
 Flags:
   --skills | --mcp       restrict what gets installed (default: both)
+  --tools               install pinned tool binaries/packages only (Linux x86_64)
   --agent <name>         codex | opencode | agy | both | all (default: all)
   --dry-run              print the plan, touch nothing
   --force                re-download skills that are already installed
@@ -74,6 +76,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --skills)   DO_SKILLS=1; DO_MCP=0 ;;
     --mcp)      DO_SKILLS=0; DO_MCP=1 ;;
+    --tools)    DO_SKILLS=0; DO_MCP=0; DO_TOOLS=1 ;;
     --agent)    shift; case "${1:-}" in
                   codex) TARGET_CODEX=1; TARGET_OPENCODE=0; TARGET_AGY=0 ;;
                   opencode) TARGET_CODEX=0; TARGET_OPENCODE=1; TARGET_AGY=0 ;;
@@ -98,6 +101,12 @@ dim  "root:  $ROOT"
 dim  "store: $DATA_DIR"
 [[ "$DRY_RUN" == "1" ]] && warn "dry run: nothing will be written"
 log ""
+
+if [[ "$DO_TOOLS" == "1" ]]; then
+  tool_args=()
+  [[ "$DRY_RUN" == "1" ]] && tool_args+=(--dry-run)
+  python3 "$ROOT/scripts/install-tools.py" "${tool_args[@]}"
+fi
 
 if [[ "$DO_SKILLS" == "1" ]]; then
   info "Skills"

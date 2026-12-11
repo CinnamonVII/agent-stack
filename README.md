@@ -24,7 +24,7 @@ itself into a temp dir when `data/` is missing.
 
 ## What you get
 
-**18 skills**: 15 pinned by commit (see [`data/skills.lock.tsv`](data/skills.lock.tsv)) and 3 bundled under [`skills/`](skills/):
+**32 skills**: 23 pinned by commit (see [`data/skills.lock.tsv`](data/skills.lock.tsv)) and 9 bundled under [`skills/`](skills/):
 
 | Skill | What it's for |
 |---|---|
@@ -47,7 +47,7 @@ itself into a temp dir when `data/` is missing.
 | `restrained-design` | bundled local: hard limits for restrained UI design |
 | `anti-slop-design` | bundled local: the same limits as a cleanup pass |
 
-**15 MCP entries**, synchronized with the local configuration and gated on local dependencies:
+**23 MCP catalog entries**, synchronized with the local configuration and gated on local dependencies:
 
 | Server | Type | Needs |
 |---|---|---|
@@ -62,12 +62,12 @@ itself into a temp dir when `data/` is missing.
 | `rea` | local | local binary (enabled when present) |
 | `ghidra` | local | local binary + JDK (enabled in OpenCode, disabled in Codex) |
 | `node_repl` | local | Node / `npx` (Codex only, enabled) |
-| `Roblox_Studio` | local | Vinegar Flatpak + running Roblox Studio |
+| `Roblox_Studio` | local | Vinegar Flatpak + running Roblox Studio (disabled: Vinegar not installed) |
 | `notion` | remote | Separate OAuth login in each agent |
 | `canva` | remote | Separate OAuth login in each agent |
 | `cua_repl` | local | ChatGPT desktop app at `/usr/lib/chatgpt/ChatGPT` (Codex only, disabled) |
 
-The 15 pinned skills retain their installed provenance commits. This snapshot
+The original 13 shared skills retain their installed provenance commits. Eight external skills and six repository-maintained skills were added on 2026-11-06; see [the upgrade inventory](docs/stack-upgrade.md). This snapshot
 excludes the deleted custom revision-sheet skill and app/plugin-managed skills.
 Skill pins are reproducible snapshots, not automatic upstream updates. Local npm
 commands using `@latest` or unversioned package names resolve at launch time.
@@ -192,3 +192,7 @@ renderer and installer tests. `./verify.sh` checks the installed skill wiring,
 configuration parsing and presence of every catalog MCP. These are configuration
 checks; connecting to each service still requires its runtime dependencies and
 authentication.
+
+## Full stack upgrade
+
+[Installed tools, profiles, authentication steps and rollback](docs/stack-upgrade.md). Use `./install.sh --tools` to install the pinned local toolchain, then `./install.sh` for skills and MCP configuration. Account-dependent services default to disabled. `python3 scripts/profile.py core` selects the currently active baseline.

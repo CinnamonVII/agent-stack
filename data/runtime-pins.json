@@ -1,0 +1,10 @@
+{
+  "chrome-devtools-mcp@latest": "chrome-devtools-mcp@1.12.0",
+  "@playwright/mcp@latest": "@playwright/mcp@0.0.84",
+  "@blizzy/mcp-task-manager": "@blizzy/mcp-task-manager@0.12.1",
+  "@upstash/context7-mcp": "@upstash/context7-mcp@4.5.1",
+  "mcp-remote": "mcp-remote@0.16.1",
+  "mcp-for-blender": "mcp-for-blender==2.2.7",
+  "git+https://github.com/LaurieWired/GhidraMCP": "git+https://github.com/LaurieWired/GhidraMCP@1e980252087b2479a21b9ca6d82d5829538651a7",
+  "ghcr.io/github/github-mcp-server": "ghcr.io/github/github-mcp-server@sha256:9ae429f44efa33edd49dc429eb2cbab911da8447ba27b2b0431273a4b5dca114"
+}
