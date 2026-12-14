@@ -1,0 +1,43 @@
+# Construit le binaire portable de la GUI (sources dans gui/) sur
+# Linux/macOS/Windows et l'upload en artifact.
+name: build-gui
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "gui/**"
+      - ".github/workflows/build-gui.yml"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: agent-stack-gui-linux-x86_64
+            binary: target/release/agent-stack-gui
+          - os: macos-latest
+            artifact: agent-stack-gui-macos-arm64
+            binary: target/release/agent-stack-gui
+          - os: windows-latest
+            artifact: agent-stack-gui-windows-x86_64.exe
+            binary: target/release/agent-stack-gui.exe
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: gui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build release
+        run: cargo build --release
+      - name: Renommer le binaire
+        shell: bash
+        run: cp "${{ matrix.binary }}" "${{ matrix.artifact }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: gui/${{ matrix.artifact }}
+          if-no-files-found: error
