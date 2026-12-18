@@ -3,6 +3,5 @@
 #
 # These exist because upstream hardcodes paths that only resolve inside its own
 # plugin tree. Replacements are idempotent (applying twice is a no-op).
-ui-ux-pro-max	${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py	scripts/search.py
-frontend-ui-engineering	../../references/accessibility-checklist.md	references/accessibility-checklist.md
-error-resolver	name: Error Resolver	name: error-resolver
+# (Previous fixups for ui-ux-pro-max, frontend-ui-engineering, error-resolver,
+# and logo-design-skill were retired when those skills were compiled into hubs.)
