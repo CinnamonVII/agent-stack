@@ -50,9 +50,9 @@ class CurrentSetupTests(unittest.TestCase):
         oc = json.loads(oc_text)['mcp']['servers']
         agy_path = self.home / '.gemini/config/mcp_config.json'
         agy = json.loads(agy_path.read_text())['mcpServers']
-        self.assertEqual(len(codex), 23)
-        self.assertEqual(len(oc), 21)
-        self.assertEqual(len(agy), 21)
+        self.assertEqual(len(codex), 29)
+        self.assertEqual(len(oc), 27)
+        self.assertEqual(len(agy), 27)
         self.assertEqual(codex['notion']['url'], 'https://mcp.notion.com/mcp')
         self.assertEqual(codex['canva']['url'], 'https://mcp.canva.com/mcp')
         self.assertEqual(agy['canva']['serverUrl'], 'https://mcp.canva.com/mcp')
@@ -63,6 +63,11 @@ class CurrentSetupTests(unittest.TestCase):
         self.assertTrue(codex['node_repl'].get('enabled', True))
         self.assertNotIn('node-repl', codex)
         self.assertFalse(codex['cua_repl']['enabled'])
+        self.assertEqual(codex['recraft']['url'], 'https://mcp.recraft.ai/mcp')
+        self.assertFalse(codex['recraft']['enabled'])
+        self.assertFalse(oc['figma']['enabled'])
+        self.assertFalse(codex['svg-generator']['enabled'])
+        self.assertEqual(agy['svggenie']['serverUrl'], 'https://svggenie.com/mcp')
         self.assertEqual(codex['Roblox_Studio']['tools']['execute_luau']['approval_mode'], 'approve')
         self.assertEqual(codex['blender']['tools']['get_scene_info']['approval_mode'], 'approve')
         self.assertNotIn('tools', oc['blender'])

@@ -339,6 +339,55 @@
       ],
       "enabled": true,
       "note": "Existing project engineering memory, built from local checkout."
+    },
+    {
+      "name": "recraft",
+      "type": "remote",
+      "url": "https://mcp.recraft.ai/mcp",
+      "enabled": false,
+      "note": "Official Recraft MCP (Streamable HTTP, OAuth on first use, no API key): raster/SVG generation, vectorization and saved styles. Disabled; sign in and enable explicitly; calls spend Recraft credits."
+    },
+    {
+      "name": "ideogram",
+      "type": "remote",
+      "url": "https://mcp.ideogram.ai/mcp",
+      "enabled": false,
+      "note": "Official Ideogram MCP (Streamable HTTP, OAuth on first use, no API key): original vector artwork, lettering and batch vectorization. Disabled; sign in and enable explicitly; calls spend Ideogram workspace credits."
+    },
+    {
+      "name": "svg-generator",
+      "type": "local",
+      "command": "uvx",
+      "args": [
+        "svg-generator-mcp"
+      ],
+      "requires": [
+        "uv",
+        "env:QUIVER_API_KEY"
+      ],
+      "enabled": false,
+      "note": "QuiverAI text-to-SVG and image vectorization, paired with the pinned svg-generator skill. Inherits QUIVER_API_KEY from the agent process; disabled until the key is exported."
+    },
+    {
+      "name": "svggenie",
+      "type": "remote",
+      "url": "https://svggenie.com/mcp",
+      "enabled": false,
+      "note": "SVG Genie MCP: generate_svg, vectorize_image, get_account, list_recent_svgs. OAuth 2.1 or a dashboard sgak_ key; disabled until signed in and enabled explicitly."
+    },
+    {
+      "name": "svgmaker",
+      "type": "remote",
+      "url": "https://mcp.svgmaker.io/mcp",
+      "enabled": false,
+      "note": "SVGMaker MCP (hosted OAuth on first use, no key in config); key-based local alternative is npx -y @genwave/svgmaker-mcp with SVGMAKER_API_KEY. Disabled until signed in and enabled explicitly."
+    },
+    {
+      "name": "figma",
+      "type": "remote",
+      "url": "https://mcp.figma.com/mcp",
+      "enabled": false,
+      "note": "Official Figma MCP: read component variables/styles, edit canvas objects and export existing SVG assets. OAuth on first use; disabled until signed in and enabled explicitly."
     }
   ]
 }

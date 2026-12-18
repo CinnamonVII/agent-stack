@@ -24,7 +24,7 @@ itself into a temp dir when `data/` is missing.
 
 ## What you get
 
-**72 skills**: 63 pinned by commit (see [`data/skills.lock.tsv`](data/skills.lock.tsv)) and 9 bundled under [`skills/`](skills/):
+**80 skills**: 71 pinned by commit (see [`data/skills.lock.tsv`](data/skills.lock.tsv)) and 9 bundled under [`skills/`](skills/):
 
 | Skill | What it's for |
 |---|---|
@@ -46,8 +46,19 @@ itself into a temp dir when `data/` is missing.
 | `webgpu-headless-chromium` | bundled local: headless WebGPU compute in Chromium |
 | `restrained-design` | bundled local: hard limits for restrained UI design |
 | `anti-slop-design` | bundled local: the same limits as a cleanup pass |
+| `draw-better-svg` | iterative SVG review: pin comments, background toggles, animation scrubbing |
+| `svg-skill` | production SVG markup, icons, charts and React/Vue exports |
+| `logo-design-skill` | brand marks and identity kits with a 3-concept approval gate |
+| `diagram-design` | brand-matched editorial diagrams, no Mermaid slop |
+| `svg-diagram` | strict technical/CJK-friendly SVG diagrams in one house style |
+| `svg-animations` | SMIL vs. CSS, path morphing, reduced-motion rules |
+| `icon-system-skill` | cohesive icon systems: `currentColor`, optical sizing, ARIA |
+| `svg-generator` | QuiverAI text/image-to-SVG, paired with the `svg-generator` MCP |
 
-**23 MCP catalog entries**, synchronized with the local configuration and gated on local dependencies:
+See [the SVG stack](docs/svg-stack.md) for the full set, the use-case picks and
+how to enable the vector servers.
+
+**29 MCP catalog entries**, synchronized with the local configuration and gated on local dependencies:
 
 | Server | Type | Needs |
 |---|---|---|
@@ -66,8 +77,14 @@ itself into a temp dir when `data/` is missing.
 | `notion` | remote | Separate OAuth login in each agent |
 | `canva` | remote | Separate OAuth login in each agent |
 | `cua_repl` | local | ChatGPT desktop app at `/usr/lib/chatgpt/ChatGPT` (Codex only, disabled) |
+| `recraft` | remote | OAuth sign-in (disabled) |
+| `ideogram` | remote | OAuth sign-in (disabled) |
+| `svg-generator` | local | `uvx` + `QUIVER_API_KEY` (disabled) |
+| `svggenie` | remote | OAuth or `sgak_` key (disabled) |
+| `svgmaker` | remote | OAuth sign-in (disabled) |
+| `figma` | remote | OAuth sign-in (disabled) |
 
-The original 13 shared skills retain their installed provenance commits. Eight external skills and six repository-maintained skills were added on 2026-11-06; see [the upgrade inventory](docs/stack-upgrade.md). This snapshot
+The original 13 shared skills retain their installed provenance commits. Eight external skills and six repository-maintained skills were added on 2026-11-06; see [the upgrade inventory](docs/stack-upgrade.md). Eight more SVG skills were pinned on 2026-12-18; see [the SVG stack](docs/svg-stack.md). This snapshot
 excludes the deleted custom revision-sheet skill and app/plugin-managed skills.
 Skill pins are reproducible snapshots, not automatic upstream updates. Local npm
 commands using `@latest` or unversioned package names resolve at launch time.
